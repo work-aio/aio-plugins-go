@@ -303,18 +303,7 @@ function draw() {
   drawLists();
   at("breakpoints-box").hidden = !breakpoints.length;
   at("breakpoints").replaceChildren(
-    ...breakpoints.map((place) =>
-      make(
-        "li",
-        {},
-        make(
-          "div",
-          { className: "row" },
-          make("span", { className: "text name", title: place }, place),
-          iconButton("remove", `Remove the breakpoint ${place}`, () => void attempt(async () => (await task("unbreak", place), await refresh()))()),
-        ),
-      ),
-    ),
+    ...breakpoints.map((place) => make("li", {}, make("div", { className: "row" }, make("span", { className: "text name", title: place }, place)))),
   );
   drawVersions();
 }

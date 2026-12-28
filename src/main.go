@@ -6,11 +6,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"os"
 	"path/filepath"
-	"strconv"
-	"strings"
 )
 
 func main() {
@@ -46,19 +43,6 @@ func run(arguments []string) error {
 		return plan(newConfigs(top, settings), arguments[1:])
 	case "choose":
 		return choose(settings)
-	case "breakpoint":
-		line, err := strconv.Atoi(arguments[2])
-		if err != nil {
-			return err
-		}
-		return toggleBreakpoint(settings, top, arguments[1], line)
-	case "unbreak":
-		place, err := io.ReadAll(os.Stdin)
-		if err != nil {
-			return err
-		}
-		settings.Breakpoints = without(settings.Breakpoints, strings.TrimSpace(string(place)))
-		return settings.save()
 	case "check":
 		return check(newConfigs(top, settings), arguments[1])
 	}
@@ -143,16 +127,6 @@ func describe(configs *Configs) (map[string]any, error) {
 	}
 	return map[string]any{
 		"configs": list, "smart": id, "reason": reason, "wanted": wanted, "used": used, "chosen": settings.Go,
-		"goland": configs.goroot != "", "delve": findDelve() != "", "breakpoints": append([]string{}, settings.Breakpoints...),
+		"goland": configs.goroot != "", "delve": findDelve() != "", "breakpoints": shownBreakpoints(),
 	}, nil
-}
-
-func without(list []string, item string) []string {
-	kept := []string{}
-	for _, other := range list {
-		if other != item {
-			kept = append(kept, other)
-		}
-	}
-	return kept
 }

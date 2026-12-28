@@ -133,7 +133,7 @@ func launch(configs *Configs, config *Config, isDebug bool) (string, error) {
 	}
 	breakpoints := ""
 	if isDebug {
-		file, err := writeBreakpoints(settings, configs.project.top)
+		file, err := writeBreakpoints(settings)
 		if err != nil {
 			return "", err
 		}

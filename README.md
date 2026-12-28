@@ -10,7 +10,7 @@ the code.
 
 ## Install
 
-It needs Work-AiO 0.3.0 or later, and Go 1.21 or later for itself. When there is no Go, the tab can download it.
+It needs a Work-AiO that is newer than 0.3.1, and Go 1.21 or later for itself. When there is no Go, the tab can download it.
 
 1. In Carson CLI click `⚙`.
 2. Enter `github.com/work-aio/aio-plugins-go`, press `Enter`, look at the programs that are shown, and click
@@ -77,9 +77,8 @@ this plugin alone: what `go` means in your terminal stays the same. *Remove* del
 *Debug* needs [Delve](https://github.com/go-delve/delve). When it is not on this Mac, *Install Delve* gets it for this
 plugin. It also needs the command line tools of Apple: `xcode-select --install`.
 
-To set a breakpoint, select something in a line, right-click it, and choose **Set or remove a breakpoint**. The tab
-lists
-them all. They count from the next start of the debugger, which then runs until the first one.
+Click left of the number of a line to set a breakpoint, or press `Cmd+F8`. The tab lists them all. They count from the
+next start of the debugger, which then runs until the first one.
 
 | In Delve | |
 | --- | --- |

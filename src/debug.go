@@ -7,20 +7,48 @@ import (
 	"go/token"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 )
 
-// toggleBreakpoint sets a breakpoint, or removes it when it is there. When there is nothing to stop at in the line,
-// it is the next one where there is.
-func toggleBreakpoint(settings *Settings, top, path string, line int) error {
-	path, err := filepath.EvalSymlinks(path)
+// Breakpoint is a line that the user marked in the editor. The app keeps them, and names the file in AIO_BREAKPOINTS.
+type Breakpoint struct {
+	path string
+	line int
+}
+
+func breakpoints() []Breakpoint {
+	found := []Breakpoint{}
+	text, err := os.ReadFile(os.Getenv("AIO_BREAKPOINTS"))
 	if err != nil {
-		return err
+		// There are none.
+		return found
 	}
+	for _, row := range strings.Split(string(text), "\n") {
+		number, path, _ := strings.Cut(row, "\t")
+		line, err := strconv.Atoi(number)
+		if err == nil && strings.HasSuffix(path, ".go") {
+			found = append(found, Breakpoint{path, line})
+		}
+	}
+	return found
+}
+
+// shownBreakpoints is for the panel, such as shop.go:12.
+func shownBreakpoints() []string {
+	shown := []string{}
+	for _, item := range breakpoints() {
+		shown = append(shown, fmt.Sprintf("%s:%d", filepath.Base(item.path), item.line))
+	}
+	return shown
+}
+
+// stopAt is the line itself, or the next one where there is something to stop at.
+func stopAt(path string, line int) (int, error) {
 	files := token.NewFileSet()
 	file, err := parser.ParseFile(files, path, nil, parser.SkipObjectResolution)
 	if file == nil {
-		return err
+		return 0, err
 	}
 	best := 0
 	ast.Inspect(file, func(node ast.Node) bool {
@@ -39,38 +67,34 @@ func toggleBreakpoint(settings *Settings, top, path string, line int) error {
 		return true
 	})
 	if best == 0 {
-		return fmt.Errorf("there is nothing to stop at in line %d or after it", line)
+		return 0, fmt.Errorf("there is nothing to stop at in line %d of %s or after it", line, filepath.Base(path))
 	}
-	relative, err := filepath.Rel(top, path)
-	if err != nil {
-		return err
-	}
-	place := fmt.Sprintf("%s:%d", relative, best)
-	kept := without(settings.Breakpoints, place)
-	if len(kept) < len(settings.Breakpoints) {
-		fmt.Println("Breakpoint removed: " + place)
-	} else {
-		kept = append(kept, place)
-		fmt.Println("Breakpoint set: " + place)
-	}
-	fmt.Println("It counts from the next time that the debugger is started.")
-	settings.Breakpoints = kept
-	return settings.save()
+	return best, nil
 }
 
 // writeBreakpoints writes the commands that Delve starts with.
-func writeBreakpoints(settings *Settings, top string) (string, error) {
+func writeBreakpoints(settings *Settings) (string, error) {
 	var commands strings.Builder
-	for _, place := range settings.Breakpoints {
+	seen := map[string]bool{}
+	for _, item := range breakpoints() {
+		line, err := stopAt(item.path, item.line)
+		if err != nil {
+			fmt.Fprintln(os.Stderr, err)
+			continue
+		}
+		path := fmt.Sprintf("%s:%d", item.path, line)
+		if seen[path] {
+			continue
+		}
+		seen[path] = true
 		// Delve takes a space for the end, and finds a file by the last part of its path.
-		path := filepath.Join(top, place)
 		if index := strings.LastIndex(path, " "); index >= 0 {
 			path = path[index:]
 			path = path[strings.Index(path, "/")+1:]
 		}
 		commands.WriteString("break " + path + "\n")
 	}
-	if len(settings.Breakpoints) > 0 {
+	if len(seen) > 0 {
 		commands.WriteString("continue\n")
 	}
 	file := strings.TrimSuffix(settings.file, ".json") + ".dlv"

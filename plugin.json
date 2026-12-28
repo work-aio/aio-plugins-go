@@ -7,16 +7,14 @@
   ],
   "commands": [
     { "id": "run", "title": "Go: Smart run", "kind": "run", "run": ["/bin/bash", "${plugin}/scripts/run.sh", "run", "${input}"] },
-    { "id": "debug", "title": "Go: Smart debug", "kind": "debug", "run": ["/bin/bash", "${plugin}/scripts/run.sh", "debug", "${input}"] },
+    { "id": "debug", "title": "Go: Smart debug", "kind": "debug", "run": ["/usr/bin/env", "AIO_BREAKPOINTS=${breakpoints}", "/bin/bash", "${plugin}/scripts/run.sh", "debug", "${input}"] },
     { "id": "stop-all", "title": "Go: Stop", "kind": "task", "run": ["/bin/bash", "${plugin}/scripts/running.sh", "stop-all"] },
     { "id": "run-file", "title": "Go: Run this file", "kind": "run", "run": ["/bin/bash", "${plugin}/scripts/run.sh", "run", "file", "${file}"] },
-    { "id": "debug-file", "title": "Go: Debug this file", "kind": "debug", "run": ["/bin/bash", "${plugin}/scripts/run.sh", "debug", "file", "${file}"] },
-    { "id": "breakpoint", "title": "Go: Set or remove a breakpoint", "kind": "debug", "run": ["/bin/bash", "${plugin}/scripts/go.sh", "breakpoint", "${file}", "${line}"] },
+    { "id": "debug-file", "title": "Go: Debug this file", "kind": "debug", "run": ["/usr/bin/env", "AIO_BREAKPOINTS=${breakpoints}", "/bin/bash", "${plugin}/scripts/run.sh", "debug", "file", "${file}"] },
     { "id": "download", "title": "Go: Download", "kind": "task", "run": ["/bin/bash", "${plugin}/scripts/download.sh", "${input}"] },
     { "id": "install-delve", "title": "Go: Install Delve", "kind": "task", "run": ["/bin/bash", "${plugin}/scripts/delve.sh"] },
-    { "id": "find", "title": "Find out how the project is started", "kind": "task", "run": ["/bin/bash", "${plugin}/scripts/go.sh", "find"] },
+    { "id": "find", "title": "Find out how the project is started", "kind": "task", "run": ["/usr/bin/env", "AIO_BREAKPOINTS=${breakpoints}", "/bin/bash", "${plugin}/scripts/go.sh", "find"] },
     { "id": "choose", "title": "Save what was chosen", "kind": "task", "run": ["/bin/bash", "${plugin}/scripts/go.sh", "choose"] },
-    { "id": "unbreak", "title": "Remove a breakpoint", "kind": "task", "run": ["/bin/bash", "${plugin}/scripts/go.sh", "unbreak"] },
     { "id": "running", "title": "List what runs", "kind": "task", "run": ["/bin/bash", "${plugin}/scripts/running.sh"] },
     { "id": "stop", "title": "Stop what was started", "kind": "task", "run": ["/bin/bash", "${plugin}/scripts/running.sh", "stop"] },
     { "id": "versions", "title": "List the versions of Go on this Mac", "kind": "task", "run": ["/bin/bash", "${plugin}/scripts/versions.sh"] },
@@ -30,9 +28,9 @@
     { "in": "file", "command": "run-file", "files": ["*.go"] },
     { "in": "file", "command": "debug-file", "files": ["*.go"] },
     { "in": "tab", "command": "run-file", "files": ["*.go"] },
-    { "in": "tab", "command": "debug-file", "files": ["*.go"] },
-    { "in": "code", "command": "breakpoint", "files": ["*.go"] }
+    { "in": "tab", "command": "debug-file", "files": ["*.go"] }
   ],
+  "breakpoints": ["*.go"],
   "checks": [
     {
       "id": "go",

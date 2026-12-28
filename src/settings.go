@@ -17,8 +17,7 @@ type Settings struct {
 	Go   string `json:"go"`
 	Last string `json:"last"`
 	// Changed has what differs from a configuration, by its id and the name of the field.
-	Changed     map[string]map[string]string `json:"changed"`
-	Breakpoints []string                     `json:"breakpoints"`
+	Changed map[string]map[string]string `json:"changed"`
 }
 
 var data = os.Getenv("AIO_DATA")
