@@ -10,7 +10,7 @@ the code.
 
 ## Install
 
-It needs a Work-AiO that is newer than 0.3.1, and Go 1.21 or later for itself. When there is no Go, the tab can download it.
+It needs Work-AiO 0.4.0 or later, and Go 1.21 or later for itself. When there is no Go, the tab can download it.
 
 1. In Carson CLI click `⚙`.
 2. Enter `github.com/work-aio/aio-plugins-go`, press `Enter`, look at the programs that are shown, and click
